@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Teen Patti Coin Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f4; }
+    .player { border: 1px solid #ccc; padding: 10px; margin: 10px; display: inline-block; background: white; border-radius: 10px; }
+    .pot { font-size: 24px; margin: 20px; }
+    button { margin: 5px; padding: 8px 12px; border-radius: 6px; border: none; background: #28a745; color: white; cursor: pointer; }
+    button:hover { background: #218838; }
+  </style>
+</head>
+<body>
+  <h1>Teen Patti Coin Tracker</h1>
+
+  <div>
+    <label>Player Name: <input id="playerName" type="text"></label>
+    <label>Coins: <input id="playerCoins" type="number" value="1000"></label>
+    <button onclick="addPlayer()">Add Player</button>
+  </div>
+
+  <div id="players"></div>
+
+  <div class="pot">Pot: <span id="pot">0</span></div>
+
+  <div>
+    <label>Winner: 
+      <select id="winnerSelect"></select>
+    </label>
+    <button onclick="declareWinner()">Declare Winner</button>
+  </div>
+
+  <script>
+    let players = [];
+    let pot = 0;
+
+    function addPlayer() {
+      const name = document.getElementById("playerName").value;
+      const coins = parseInt(document.getElementById("playerCoins").value);
+      if (!name || isNaN(coins)) return alert("Enter valid details");
+
+      players.push({ name, coins });
+      updateUI();
+      document.getElementById("playerName").value = "";
+    }
+
+    function bet(name, amount) {
+      const player = players.find(p => p.name === name);
+      if (player && player.coins >= amount) {
+        player.coins -= amount;
+        pot += amount;
+        updateUI();
+      } else {
+        alert("Not enough coins!");
+      }
+    }
+
+    function declareWinner() {
+      const winnerName = document.getElementById("winnerSelect").value;
+      if (!winnerName) return;
+
+      const winner = players.find(p => p.name === winnerName);
+      winner.coins += pot;
+      pot = 0;
+      updateUI();
+    }
+
+    function updateUI() {
+      const playersDiv = document.getElementById("players");
+      const winnerSelect = document.getElementById("winnerSelect");
+      playersDiv.innerHTML = "";
+      winnerSelect.innerHTML = "";
+
+      players.forEach(player => {
+        const div = document.createElement("div");
+        div.className = "player";
+        div.innerHTML = `
+          <h3>${player.name}</h3>
+          <p>Coins: ${player.coins}</p>
+          <button onclick="bet('${player.name}', 10)">Bet 10</button>
+          <button onclick="bet('${player.name}', 50)">Bet 50</button>
+          <button onclick="bet('${player.name}', 100)">Bet 100</button>
+        `;
+        playersDiv.appendChild(div);
+
+        const option = document.createElement("option");
+        option.value = player.name;
+        option.innerText = player.name;
+        winnerSelect.appendChild(option);
+      });
+
+      document.getElementById("pot").innerText = pot;
+    }
+  </script>
+</body>
+</html>
